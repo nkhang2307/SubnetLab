@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SubnetLab: kết quả xuất và file hệ điều hành
+.DS_Store
+output/*
+!output/.gitkeep

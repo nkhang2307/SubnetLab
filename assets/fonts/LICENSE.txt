@@ -1,0 +1,2 @@
+TODO (TV4): Chép nguyên văn giấy phép tương ứng với file DejaVuSans.ttf được bổ sung.
+Đây là ghi chú chờ bổ sung, không phải giấy phép của font.
