@@ -2,7 +2,9 @@
 
 Bộ khung phần mềm tính IPv4, subnet bằng nhau, CIDR và VLSM bằng Python + Tkinter, theo tài liệu phân công nhóm 5 thành viên.
 
-**Trạng thái:** Chỉ có tên lớp, chữ ký hàm, mô tả và `pass`. Chưa có thuật toán, giao diện hay chức năng xuất file. `python3 main.py` hiện kết thúc mà không mở cửa sổ.
+**Trạng thái:** Đã triển khai ba lớp dữ liệu trong `src/core/models.py` bằng `dataclass` của thư viện chuẩn. Các module còn lại chỉ có khung hàm và `pass`. Chưa có thuật toán, giao diện hay chức năng xuất file. `python3 main.py` hiện kết thúc mà không mở cửa sổ.
+
+Model chỉ lưu dữ liệu; kiểm tra đầu vào và tính toán do các module khác thực hiện. `dataclass` tự tạo hàm khởi tạo `__init__`, giúp truyền và đọc các trường như `HostRequirement(name="Kế toán", hosts=50)`. Mỗi `VLSMResult` có danh sách mạng riêng, không dùng chung danh sách mặc định với kết quả khác.
 
 ## Cấu trúc và phân công
 
