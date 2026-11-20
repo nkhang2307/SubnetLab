@@ -3,6 +3,8 @@
 Phụ trách: TV4. Đây là code khung, chưa triển khai.
 """
 
+from pathlib import Path
+
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 
@@ -115,5 +117,7 @@ if __name__ == "__main__":
         )
     ]
 
-        export_excel(results,   "../../output/ketqua.xlsx")
+        output_dir = Path(__file__).resolve().parents[2] / "output"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        export_excel(results, output_dir / "ketqua.xlsx")
         print("Xuất excel thành công")

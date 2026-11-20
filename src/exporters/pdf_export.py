@@ -2,6 +2,8 @@
 
 Phụ trách: TV4. Đây là code khung, chưa triển khai.
 """
+from pathlib import Path
+
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
@@ -16,12 +18,14 @@ from reportlab.platypus import (
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 
+DEFAULT_FONT_PATH = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "DejaVuSans.ttf"
+
 def register_vietnamese_font(font_path):
     """Đăng ký font TTF hỗ trợ tiếng Việt với ReportLab."""
     pdfmetrics.registerFont(
         TTFont(
             "DejaVuSans",
-            font_path
+            str(font_path)
         )
     )
 
@@ -50,13 +54,14 @@ def build_pdf_table_data(results):
     return data
 
 
-def export_pdf(results, output_path, font_path="assets/fonts/DejaVuSans.ttf"):
+def export_pdf(results, output_path, font_path=DEFAULT_FONT_PATH):
     """Xuất bảng PDF với font tiếng Việt."""
-    #register_vietnamese_font(font_path)
+    register_vietnamese_font(font_path)
 
-    doc = SimpleDocTemplate(output_path)
+    doc = SimpleDocTemplate(str(output_path))
 
     styles = getSampleStyleSheet()
+    styles["Title"].fontName = "DejaVuSans"
 
     elements = []
 
@@ -76,8 +81,7 @@ def export_pdf(results, output_path, font_path="assets/fonts/DejaVuSans.ttf"):
         ('GRID', (0, 0), (-1, -1),
          1, colors.black),
 
-        #('FONTNAME', (0, 0), (-1, -1),
-         #'DejaVuSans')
+        ('FONTNAME', (0, 0), (-1, -1), 'DejaVuSans'),
     ]))
 
     elements.append(table)
@@ -146,5 +150,7 @@ if __name__ == "__main__":
         )
         ]
 
-    export_pdf(results, "../../output/ketqua.pdf")
+    output_dir = Path(__file__).resolve().parents[2] / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    export_pdf(results, output_dir / "ketqua.pdf")
     print("Xuat PDF thành công")

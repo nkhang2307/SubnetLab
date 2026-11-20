@@ -5,11 +5,11 @@ Phụ trách: TV2. Đây là code khung, chưa triển khai.
 import ipaddress
 import math
 from src.core.models import SubnetResult, HostRequirement, VLSMResult
+from src.core.validators import validate_host_count
 
 def calculate_required_block_size(host_count):
     """Tính kích thước khối địa chỉ đáp ứng nhu cầu host LAN."""
-    if host_count < 1:
-        raise ValueError("Số host phải lớn hơn 0!")
+    host_count = validate_host_count(host_count)
 
     can = host_count + 2
 
@@ -22,7 +22,11 @@ def calculate_required_block_size(host_count):
 
 def sort_host_requirements(requirements):
     """Sắp xếp HostRequirement theo nhu cầu host giảm dần."""
-    return sorted(requirements, key=lambda r: r.hosts, reverse=True)
+    normalized = [
+        HostRequirement(name=r.name, hosts=validate_host_count(r.hosts))
+        for r in requirements
+    ]
+    return sorted(normalized, key=lambda r: r.hosts, reverse=True)
 
 
 def check_capacity(base_network, requirements):
