@@ -101,17 +101,17 @@ def allocate_vlsm(base_network, requirements):
     for r in rq_da_sap_xep:
         block_size = calculate_required_block_size(r.hosts)
         prefix = 32 - int(math.log2(block_size))
-        
+
         if con_tro is None:
-            raise ValueError(f"Không đủ địa chỉ để cấp!")
+            raise ValueError("Không đủ địa chỉ để cấp!")
 
         try:
             con_tro = align_network_address(con_tro, block_size)
         except ipaddress.AddressValueError:
-            raise ValueError(f"Không đủ địa chỉ để cấp!")
+            raise ValueError("Không đủ địa chỉ để cấp!")
 
         if int(con_tro) + block_size - 1 > cuoi_mang:
-            raise ValueError(f"Không đủ địa chỉ để cấp!")
+            raise ValueError("Không đủ địa chỉ để cấp!")
 
         net = ipaddress.IPv4Network(f"{con_tro}/{prefix}")
         usable = net.num_addresses - 2
@@ -137,36 +137,13 @@ def allocate_vlsm(base_network, requirements):
     mang_trong = find_remaining_networks(base_network, da_cap)
 
     con_trong = []
-    for i, net in enumerate(mang_trong, start = 1):
-        ten = "Còn trống" if len(mang_trong) == 1 else f"Còn trống {i}"
-        co_host = net.prefixlen < 31
-        con_trong.append(SubnetResult(
-            name = ten,
-            prefix = net.prefixlen,
-            mask = str(net.netmask),
-            network = str(net.network_address),
-            broadcast = str(net.broadcast_address),
-            first_ip = str(net.network_address + 1) if co_host else "N/A",
-            last_ip = str(net.broadcast_address - 1) if co_host else "N/A",
-            usable_hosts = net.num_addresses - 2 if co_host else 0,
-            wildcard = str(net.hostmask),
-        ))
+    for net in mang_trong:
+        con_trong.append(str(net))
 
-    check_overlap(da_cap + con_trong)
+    check_overlap(da_cap)
 
-    co_host = base_network.prefixlen < 31
     return VLSMResult(
-        base_network = SubnetResult(
-            name = "Mạng gốc",
-            prefix = base_network.prefixlen,
-            mask = str(base_network.netmask),
-            network = str(base_network.network_address),
-            broadcast = str(base_network.broadcast_address),
-            first_ip = str(base_network.network_address + 1) if co_host else "N/A",
-            last_ip = str(base_network.broadcast_address - 1) if co_host else "N/A",
-            usable_hosts = base_network.num_addresses - 2 if co_host else 0,
-            wildcard = str(base_network.hostmask),
-        ),
+        base_network = str(base_network),
         allocated_subnets = da_cap,
         remaining_networks = con_trong,
     )
