@@ -2,16 +2,105 @@
 
 Phụ trách: TV3. Đây là code khung, chưa triển khai.
 """
+import tkinter as tk
+from tkinter import ttk
 
-class ResultTable:
+class ResultTable(tk.Frame):
     """Bảng kết quả dùng chung."""
 
-    def __init__(self, parent):
+    def __init__(self, parent, columns=None, height=10):
         """Nhận vùng chứa của bảng."""
+        super().__init__(parent, bg="#ffffff", bd=1, relief=tk.SOLID, highlightbackground="#cbd5e1")
+        
+        self.columns = columns
+
+        self.table_wrapper = tk.Frame(self, bg="#ffffff")
+        self.table_wrapper.pack(fill="both", expand=True)
+        self.table_wrapper.rowconfigure(0, weight=1)
+        self.table_wrapper.columnconfigure(0, weight=1)
+
+        style = ttk.Style()
+        if "clam" in style.theme_names():
+            style.theme_use("clam")
+        style.configure(
+            "Subnet.Treeview",
+            background="#ffffff",
+            foreground="#1f2328",
+            fieldbackground="#ffffff",
+            rowheight=30,
+            font=("Times New Roman", 12),
+            borderwidth=0,
+        )
+        style.configure(
+            "Subnet.Treeview.Heading",
+            background="#4E4E4E",
+            foreground="#ffffff",
+            font=("Times New Roman", 12, "bold"),
+            relief="solid",
+            borderwidth=1,
+            bordercolor="#737373",
+            padding=(8, 6),
+        )
+        style.map(
+            "Subnet.Treeview.Heading",
+            background=[("active", "#5E5E5E")],
+        )
+        
+        self.tree = ttk.Treeview(
+            self.table_wrapper,
+            show="headings",
+            selectmode="browse",
+            height=height,
+            style="Subnet.Treeview",
+        )
+
+        self.v_scrollbar = ttk.Scrollbar(
+            self.table_wrapper,
+            orient="vertical",
+            command=self.tree.yview,
+        )
+        self.h_scrollbar = ttk.Scrollbar(
+            self.table_wrapper,
+            orient="horizontal",
+            command=self.tree.xview,
+        )
+        self.tree.configure(
+            yscrollcommand=self.v_scrollbar.set,
+            xscrollcommand=self.h_scrollbar.set,
+        )
+
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        self.v_scrollbar.grid(row=0, column=1, sticky="ns")
+        self.h_scrollbar.grid(row=1, column=0, sticky="ew")
+
+        self.build_columns()
         pass
 
     def build_columns(self):
         """Tạo các cột theo SubnetResult."""
+        tableColumns = self.columns if self.columns else [
+            ("stt", "STT", 70, "center"),
+            ("class", "Lớp", 70, "center"),
+            ("network", "NetID", 160, "center"),
+            ("ip_range", "Dải IP", 200, "center"),
+            ("subnet", "Subnetmask", 145, "center"),
+            ("broadcast", "Broadcast", 145, "center"),
+            ("usablehosts", "Số host khả dụng", 135, "center"),
+            ("wildcardmask", "Wildcard Mask", 140, "center"),
+        ]
+        self.tree["columns"] = [c[0] for c in tableColumns]
+        for col_id, heading_text, width, anchor in tableColumns:
+            self.tree.heading(col_id, text=heading_text, anchor="center")
+            self.tree.column(
+                col_id,
+                width=width,
+                minwidth=min(width, 70),
+                anchor=anchor,
+                stretch=True,
+            )
+
+        self.tree.tag_configure("evenrow", background="#ffffff")
+        self.tree.tag_configure("oddrow", background="#f6f8fa")
         pass
 
     def display_results(self, results):
