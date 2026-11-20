@@ -76,17 +76,9 @@ class VLSMView(tk.Frame):
             anchor="w",
         ).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(8, 0))
 
-        vlsm_cols = [
-            ("name", "Phòng ban", 120, "center"),
-            ("requested_hosts", "Số host yêu cầu", 145, "center"),
-            ("hosts", "Số host cấp phát", 145, "center"),
-            ("network", "NetID", 160, "center"),
-            ("ip_range", "Dải IP", 200, "center"),
-            ("subnet", "Subnetmask", 145, "center"),
-            ("broadcast", "Broadcast", 145, "center"),
-            ("wildcardmask", "Wildcard Mask", 140, "center"),
-        ]
-        ResultTable(vlsm, columns=vlsm_cols, height=7).pack(fill=tk.BOTH, expand=True, pady=(12, 0))
+        self.result_table = ResultTable(vlsm, height=7)
+        self.result_table.getTypeTableResults("vlsm")
+        self.result_table.pack(fill=tk.BOTH, expand=True, pady=(12, 0))
 
         resultAnalyst = tk.Frame(vlsm, bg="#ffffff", padx=12, pady=8)
         resultAnalyst.pack(fill=tk.X, pady=(10, 8))

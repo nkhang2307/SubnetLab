@@ -7,6 +7,26 @@ from tkinter import ttk
 
 class ResultTable(tk.Frame):
     """Bảng kết quả dùng chung."""
+    tableColumns = [
+        ("stt", "STT", 70, "center"),
+        ("class", "Lớp", 70, "center"),
+        ("network", "NetID", 160, "center"),
+        ("ip_range", "Dải IP", 200, "center"),
+        ("subnet", "Subnetmask", 145, "center"),
+        ("broadcast", "Broadcast", 145, "center"),
+        ("usablehosts", "Số host khả dụng", 135, "center"),
+        ("wildcardmask", "Wildcard Mask", 140, "center"),
+    ]
+    vlsmColumns = [
+        ("name", "Phòng ban", 120, "center"),
+        ("requested_hosts", "Số host yêu cầu", 145, "center"),
+        ("hosts", "Số host cấp phát", 145, "center"),
+        ("network", "NetID", 160, "center"),
+        ("ip_range", "Dải IP", 200, "center"),
+        ("subnet", "Subnetmask", 145, "center"),
+        ("broadcast", "Broadcast", 145, "center"),
+        ("wildcardmask", "Wildcard Mask", 140, "center"),
+    ]
 
     def __init__(self, parent, columns=None, height=10):
         """Nhận vùng chứa của bảng."""
@@ -76,20 +96,14 @@ class ResultTable(tk.Frame):
         self.build_columns()
         pass
 
-    def build_columns(self):
+    def build_columns(self, columns=None):
         """Tạo các cột theo SubnetResult."""
-        tableColumns = self.columns if self.columns else [
-            ("stt", "STT", 70, "center"),
-            ("class", "Lớp", 70, "center"),
-            ("network", "NetID", 160, "center"),
-            ("ip_range", "Dải IP", 200, "center"),
-            ("subnet", "Subnetmask", 145, "center"),
-            ("broadcast", "Broadcast", 145, "center"),
-            ("usablehosts", "Số host khả dụng", 135, "center"),
-            ("wildcardmask", "Wildcard Mask", 140, "center"),
-        ]
-        self.tree["columns"] = [c[0] for c in tableColumns]
-        for col_id, heading_text, width, anchor in tableColumns:
+        if columns is not None:
+            self.columns = columns
+
+        tcolumns = self.columns if self.columns else self.tableColumns
+        self.tree["columns"] = [c[0] for c in tcolumns]
+        for col_id, heading_text, width, anchor in tcolumns:
             self.tree.heading(col_id, text=heading_text, anchor="center")
             self.tree.column(
                 col_id,
@@ -98,10 +112,13 @@ class ResultTable(tk.Frame):
                 anchor=anchor,
                 stretch=True,
             )
-
-        self.tree.tag_configure("evenrow", background="#ffffff")
-        self.tree.tag_configure("oddrow", background="#f6f8fa")
         pass
+
+    def getTypeTableResults(self, mode=None):
+        if mode == "vlsm":
+            self.build_columns(self.vlsmColumns)
+        else:
+            self.build_columns(self.tableColumns)
 
     def display_results(self, results):
         """Đưa danh sách SubnetResult lên bảng."""
