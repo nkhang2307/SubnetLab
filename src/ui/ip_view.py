@@ -1,10 +1,12 @@
 """Màn hình phân tích IPv4/CIDR.
 
-Phụ trách: TV3. Đây là code khung, chưa triển khai.
+Phụ trách: TV3. Giao diện đã kết nối với các module xử lý.
 """
 import tkinter as tk
 
-from src.ui.export_view import ExportView
+from src.core.cidr import analyze_cidr, mask_to_prefix, parse_cidr
+from src.core.ip_calculator import get_address_class
+from src.core.validators import validate_ipv4, validate_prefix, validate_subnet_mask
 
 class IPView(tk.Frame):
     """Màn hình phân tích IPv4/CIDR."""
@@ -13,8 +15,13 @@ class IPView(tk.Frame):
         """Nhận vùng chứa và ứng dụng chính."""
         super().__init__(parent, bg="#ffffff")
         self.app = app
+        self.results = []
+        self.ip_var = tk.StringVar(self)
+        self.mask_var = tk.StringVar(self)
+        self.result_vars = {}
         self.build_widgets()
-        pass
+        for var in (self.ip_var, self.mask_var):
+            var.trace_add("write", self.invalidate_results)
 
     def build_widgets(self):
         """Tạo ô nhập và vùng kết quả."""
@@ -33,13 +40,14 @@ class IPView(tk.Frame):
 
         ipAnalyst = tk.Frame(cardUnity, bg="#ffffff")
         ipAnalyst.pack(fill=tk.X)
-        tk.Label(ipAnalyst, text="Địa chỉ IPv4:", font=("Times New Roman", 12, "bold"), bg="#ffffff").grid(row=0, column=0, sticky="w")
-        tk.Entry(ipAnalyst, font=("Times New Roman", 12), width=22, relief=tk.SOLID, bd=1).grid(row=0, column=1, sticky="ns", ipady=2, padx=(15, 14))
-        tk.Label(ipAnalyst, text="Subnetmask:", font=("Times New Roman", 12, "bold"), bg="#ffffff").grid(row=0, column=2, sticky="w")
-        tk.Entry(ipAnalyst, font=("Times New Roman", 12), width=16, relief=tk.SOLID, bd=1).grid(row=0, column=3, sticky="ns", ipady=2, padx=(15, 12))
+        tk.Label(ipAnalyst, text="IPv4 hoặc CIDR:", font=("Times New Roman", 12, "bold"), bg="#ffffff").grid(row=0, column=0, sticky="w")
+        tk.Entry(ipAnalyst, textvariable=self.ip_var, font=("Times New Roman", 12), width=22, relief=tk.SOLID, bd=1).grid(row=0, column=1, sticky="ns", ipady=2, padx=(15, 14))
+        tk.Label(ipAnalyst, text="Mask / prefix:", font=("Times New Roman", 12, "bold"), bg="#ffffff").grid(row=0, column=2, sticky="w")
+        tk.Entry(ipAnalyst, textvariable=self.mask_var, font=("Times New Roman", 12), width=16, relief=tk.SOLID, bd=1).grid(row=0, column=3, sticky="ns", ipady=2, padx=(15, 12))
         tk.Button(
             ipAnalyst,
             text="phân tích",
+            command=self.calculate,
             font=("Times New Roman", 12, "bold"),
             fg="#ffffff",
             bg="#0066cc",
@@ -51,6 +59,7 @@ class IPView(tk.Frame):
         tk.Button(
             ipAnalyst,
             text="xóa",
+            command=self.clear,
             font=("Times New Roman", 12),
             fg="#334155",
             bg="#e2e8f0",
@@ -87,7 +96,8 @@ class IPView(tk.Frame):
                 pady=6,
             ).grid(row=idx, column=0, sticky="nsew", pady=(top_pad, 0))
 
-            var = tk.StringVar(value="-")
+            var = tk.StringVar(self, value="-")
+            self.result_vars[k] = var
             tk.Label(
                 resultAnalyst,
                 textvariable=var,
@@ -110,21 +120,59 @@ class IPView(tk.Frame):
             activeforeground="#ffffff",
             relief="flat",
             cursor="hand2",
-            command=lambda: (
-                self.pack_forget(),
-                self.app.views["EXPORT"].pack(fill=tk.BOTH, expand=True),
-            ),
+            command=self.export_results,
         ).pack(side=tk.RIGHT)
-        pass
 
     def get_input(self):
         """Lấy dữ liệu IP/prefix hoặc CIDR từ giao diện."""
-        pass
+        text = self.ip_var.get().strip()
+        mask = self.mask_var.get().strip()
+        if "/" in text:
+            address, prefix = parse_cidr(text)
+        else:
+            address = validate_ipv4(text)
+            if not mask:
+                raise ValueError("Nhập subnet mask hoặc prefix (ví dụ 24).")
+            prefix = None
+        if mask:
+            entered_prefix = mask_to_prefix(validate_subnet_mask(mask)) if "." in mask else validate_prefix(mask.removeprefix("/"))
+            if prefix is not None and prefix != entered_prefix:
+                raise ValueError("Prefix trong CIDR không khớp với mask/prefix đã nhập.")
+            prefix = entered_prefix
+        return str(address), prefix
 
     def calculate(self):
         """Gọi module tính IP/CIDR và hiển thị kết quả."""
-        pass
+        try:
+            address, prefix = self.get_input()
+            result = analyze_cidr(f"{address}/{prefix}", name=address)
+        except ValueError as error:
+            self.invalidate_results()
+            self.app.show_error(error)
+            return
+        self.results = [result]
+        values = {"class": get_address_class(address), "network": f"{result.network}/{result.prefix}",
+                  "smask": result.mask, "ipRange": f"{result.first_ip} - {result.last_ip}",
+                  "broadcast": result.broadcast, "hosts": result.usable_hosts, "wildcard": result.wildcard}
+        for key, value in values.items():
+            self.result_vars[key].set(value)
+        self.app.set_current_results(self.results, source=self)
 
     def clear(self):
         """Xóa dữ liệu nhập và kết quả."""
-        pass
+        self.ip_var.set("")
+        self.mask_var.set("")
+        self.invalidate_results()
+
+    def invalidate_results(self, *_):
+        self.results = []
+        for var in self.result_vars.values():
+            var.set("-")
+        self.app.clear_current_results(self)
+
+    def export_results(self):
+        if not self.results:
+            self.app.show_error("Hãy tính kết quả trước khi xuất file.")
+            return
+        self.app.set_current_results(self.results, source=self)
+        self.app.show_view("EXPORT")

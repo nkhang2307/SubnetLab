@@ -1,9 +1,10 @@
 """Bảng kết quả dùng chung.
 
-Phụ trách: TV3. Đây là code khung, chưa triển khai.
+Phụ trách: TV3. Đã kết nối dữ liệu và xử lý giao diện.
 """
 import tkinter as tk
 from tkinter import ttk
+from src.core.ip_calculator import get_address_class
 
 class ResultTable(tk.Frame):
     """Bảng kết quả dùng chung."""
@@ -94,7 +95,6 @@ class ResultTable(tk.Frame):
         self.h_scrollbar.grid(row=1, column=0, sticky="ew")
 
         self.build_columns()
-        pass
 
     def build_columns(self, columns=None):
         """Tạo các cột theo SubnetResult."""
@@ -112,7 +112,6 @@ class ResultTable(tk.Frame):
                 anchor=anchor,
                 stretch=True,
             )
-        pass
 
     def getTypeTableResults(self, mode=None):
         if mode == "vlsm":
@@ -120,14 +119,34 @@ class ResultTable(tk.Frame):
         else:
             self.build_columns(self.tableColumns)
 
-    def display_results(self, results):
+    def display_results(self, results, requested_hosts=None):
         """Đưa danh sách SubnetResult lên bảng."""
-        pass
+        self.clear()
+        self.results = list(results)
+        for index, result in enumerate(self.results):
+            values = {
+                "stt": index + 1,
+                "class": get_address_class(result.network),
+                "name": result.name,
+                "requested_hosts": requested_hosts[index] if requested_hosts is not None else "-",
+                "hosts": result.usable_hosts,
+                "usablehosts": result.usable_hosts,
+                "network": f"{result.network}/{result.prefix}",
+                "ip_range": f"{result.first_ip} - {result.last_ip}",
+                "subnet": result.mask,
+                "broadcast": result.broadcast,
+                "wildcardmask": result.wildcard,
+            }
+            self.tree.insert("", "end", iid=str(index), values=[values[c] for c in self.tree["columns"]])
 
     def get_selected_result(self):
         """Lấy kết quả đang được chọn."""
-        pass
+        selection = self.tree.selection()
+        return self.results[int(selection[0])] if selection else None
 
     def clear(self):
         """Xóa các hàng trong bảng."""
-        pass
+        children = self.tree.get_children()
+        if children:
+            self.tree.delete(*children)
+        self.results = []

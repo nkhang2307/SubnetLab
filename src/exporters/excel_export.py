@@ -41,7 +41,7 @@ def format_worksheet(worksheet):
         worksheet.column_dimensions[column[0].column_letter].width = width
 
 
-def export_excel(results, output_path):
+def export_excel(results, output_path, requested_hosts=None):
     """Xuất danh sách SubnetResult ra file .xlsx bằng openpyxl."""
     wb = Workbook()
     ws = wb.active
@@ -49,10 +49,12 @@ def export_excel(results, output_path):
     ws.title = "Subnet Results"
 
     headers = build_excel_headers()
+    if requested_hosts is not None:
+        headers.insert(1, "Host yêu cầu")
     ws.append(headers)
 
-    for result in results:
-        ws.append([
+    for index, result in enumerate(results):
+        row = [
             result.name,
             result.prefix,
             result.mask,
@@ -62,10 +64,18 @@ def export_excel(results, output_path):
             result.last_ip,
             result.usable_hosts,
             result.wildcard
-        ])
+        ]
+        if requested_hosts is not None:
+            row.insert(1, requested_hosts[index])
+        ws.append(row)
 
     format_worksheet(ws)
-    print(output_path)
+    for column in ws.columns:
+        ws.column_dimensions[column[0].column_letter].width = max(
+            12, min(40, max(len(str(cell.value or "")) for cell in column) + 2)
+        )
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
     wb.save(output_path)
 
 #Dữ liệu mẫu chạy thử

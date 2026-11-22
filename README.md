@@ -1,8 +1,8 @@
 # SubnetLab
 
-Bộ khung phần mềm tính IPv4, subnet bằng nhau, CIDR và VLSM bằng Python + Tkinter, theo tài liệu phân công nhóm 5 thành viên.
+Phần mềm tính IPv4, subnet bằng nhau, CIDR và VLSM bằng Python + Tkinter, theo tài liệu phân công nhóm 5 thành viên.
 
-**Trạng thái:** Đã triển khai ba lớp dữ liệu trong `src/core/models.py` bằng `dataclass` của thư viện chuẩn. Các module còn lại chỉ có khung hàm và `pass`. Chưa có thuật toán, giao diện hay chức năng xuất file. `python3 main.py` hiện kết thúc mà không mở cửa sổ.
+**Trạng thái:** Đã tích hợp giao diện IP/CIDR, FLSM, VLSM và xuất Excel/PDF tiếng Việt. Các màn hình có tính toán, hiển thị kết quả, xóa dữ liệu và báo lỗi đầu vào. Xuất file dùng kết quả đang xem trước.
 
 Model chỉ lưu dữ liệu; kiểm tra đầu vào và tính toán do các module khác thực hiện. `dataclass` tự tạo hàm khởi tạo `__init__`, giúp truyền và đọc các trường như `HostRequirement(name="Kế toán", hosts=50)`. Mỗi `VLSMResult` có danh sách mạng riêng, không dùng chung danh sách mặc định với kết quả khác.
 
@@ -32,7 +32,7 @@ Model chỉ lưu dữ liệu; kiểm tra đầu vào và tính toán do các mod
 | `tests/test_vlsm.py` | Kiểm thử VLSM | TV5 |
 | `tests/test_export.py` | Kiểm thử xuất file | TV5 |
 | `data/scenarios.json` | Danh sách kịch bản mẫu, hiện để trống `[]` | TV5 |
-| `assets/fonts/` | Chỗ bổ sung font DejaVuSans và giấy phép | TV4 |
+| `assets/fonts/` | Font DejaVuSans và giấy phép đi kèm | TV4 |
 | `output/` | Nơi lưu file xuất | TV4 |
 | `requirements.txt` | Hai thư viện phục vụ xuất file | TV4 |
 | `.gitignore` | Bỏ qua cache, môi trường và file xuất | TV3 |
@@ -43,22 +43,36 @@ Các file `__init__.py` khai báo package, không chứa thuật toán.
 
 - Giữ phần tính toán trong `src/core/`, độc lập với Tkinter và xuất file.
 - `src/core/` chỉ dùng thư viện chuẩn; được phép dùng `ipaddress` để kiểm tra và xử lý IP. Tự viết thuật toán cấp phát VLSM.
-- Thống nhất các trường dữ liệu trong `models.py` trước khi ghép module. Các tham số đang là chữ ký đề xuất cho nhóm cùng hoàn thiện.
-- Đầu vào không hợp lệ dự kiến báo `ValueError`; giao diện hiển thị lỗi cho người dùng.
-- Bản cơ bản cấp subnet LAN đến /30. Với /31, /32 phải xử lý riêng hoặc báo chưa hỗ trợ.
-- Chỉ khi viết xuất file mới cần cài `python3 -m pip install -r requirements.txt`.
-- Thêm font thật `assets/fonts/DejaVuSans.ttf` và giấy phép tương ứng trước khi xuất PDF tiếng Việt.
+- Giao diện và bộ xuất file dùng các trường dữ liệu chung trong `models.py`.
+- Đầu vào không hợp lệ báo `ValueError`; giao diện hiển thị lỗi cho người dùng.
+- FLSM/VLSM cấp subnet LAN đến /30. Màn hình IP/CIDR xử lý /31 với 2 địa chỉ và /32 với 1 địa chỉ.
+- Cài các thư viện xuất file bằng `python -m pip install -r requirements.txt`. Thuật toán và giao diện chỉ cần thư viện chuẩn, bao gồm Tkinter.
+- Đã kèm font `assets/fonts/DejaVuSans.ttf` và giấy phép; không cần cài font lên hệ thống.
 
-## Kiểm tra khung
+## Cài đặt và chạy
 
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-Các ca kiểm thử hiện có `pass` và được đánh dấu bỏ qua (`skip`), chưa xác nhận độ đúng chức năng. TV5 cần viết nội dung kiểm thử và gỡ dấu `skip` khi triển khai.
-
-Sau khi hoàn thiện ứng dụng, chạy từ thư mục gốc bằng:
+Dùng Python 3.10 trở lên có Tkinter (bản Python chuẩn trên Windows đã kèm Tkinter). Tại thư mục gốc dự án:
 
 ```bash
-python3 main.py
+python -m pip install -r requirements.txt
+python main.py
 ```
+
+## Sử dụng
+
+1. **IP/CIDR:** nhập `192.168.1.10` và mask `255.255.255.0` hoặc prefix `24`; hoặc nhập `192.168.1.10/24` và để trống mask. Bấm **phân tích**.
+2. **FLSM:** nhập `192.168.1.0/24`; chọn **số lượng subnet**, nhập `4`, hoặc chọn **số lượng host trên mỗi subnet**, nhập `50`. Cả hai ví dụ cho các mạng `/26`. Giao diện giới hạn 4096 subnet mỗi lần tính để tránh treo cửa sổ.
+3. **VLSM:** nhập `192.168.1.0/24`; thêm Kinh doanh `100`, Kỹ thuật `50`, Kế toán `20`, rồi bấm **chia subnet**. Các mạng được cấp lần lượt là `192.168.1.0/25`, `192.168.1.128/26`, `192.168.1.192/27`; còn trống `192.168.1.224/27`. Có thể chọn/xóa phòng ban hoặc xóa tất cả.
+4. **Xuất file:** bấm **xuất Excel/PDF →** từ màn hình đã tính; kiểm tra bảng xem trước, chọn định dạng, tên tệp và thư mục; bấm **xuất Excel/PDF**. Thư mục mặc định là `output/` trong dự án. Ứng dụng hỏi trước khi ghi đè tệp.
+
+Menu Xuất Kết Quả dùng bộ kết quả tính gần nhất; nút xuất trên mỗi màn hình lấy lại kết quả của chính màn hình đó. Khi sửa đầu vào hoặc xóa kết quả, cần tính lại trước khi xuất. Excel/PDF có các trường của `SubnetResult` và thêm nhu cầu host cho kết quả VLSM. Màn hình Hướng Dẫn có ví dụ và quy tắc nhập.
+
+## Kiểm thử
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+`tests/test_regressions.py` kiểm tra đầu vào VLSM và xuất file. `tests/test_ui_integration.py` dùng widget Tkinter thật để kiểm tra nút bấm, các phép tính, xem trước, điều hướng, xuất Excel/PDF và lỗi; cần môi trường có màn hình cùng các thư viện trong `requirements.txt`.
+
+28 test khung cũ vẫn đang được bỏ qua (`skip`); dữ liệu `data/scenarios.json` còn trống, TV5 cần tiếp tục bổ sung bộ kiểm thử chức năng đầy đủ.

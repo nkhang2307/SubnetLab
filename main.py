@@ -1,6 +1,6 @@
 """Điểm khởi chạy ứng dụng SubnetLab.
 
-Phụ trách: TV3. Đây là code khung, chưa triển khai.
+Phụ trách: TV3. Khởi chạy giao diện đã tích hợp.
 """
 import sys
 from src.ui.app import SubnetLabApp
@@ -17,8 +17,7 @@ def main():
     """Khởi tạo cửa sổ chính và chạy vòng lặp giao diện."""
     WinHighDPI()
     app = SubnetLabApp()
-    app.mainloop()
-    pass
+    app.run()
 
 
 if __name__ == "__main__":

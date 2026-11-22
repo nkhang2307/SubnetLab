@@ -1,8 +1,9 @@
 """Cửa sổ chính, menu và kết quả hiện tại.
 
-Phụ trách: TV3. Đây là code khung, chưa triển khai.
+Phụ trách: TV3. Đã kết nối dữ liệu và xử lý giao diện.
 """
 import tkinter as tk
+from tkinter import messagebox
 
 from src.ui.export_view import ExportView
 from src.ui.help_view import HelpView
@@ -28,13 +29,15 @@ class SubnetLabApp(tk.Tk):
         self.views = {}
         self.nav_buttons = {}
         self.view_name = None
+        self.current_results = []
+        self.current_requested_hosts = None
+        self.current_source = None
 
         self.build_layout()
         self.build_menu()
 
         self.show_view("IP")
         self.deiconify()
-        pass
 
     def build_menu(self):
         """Tạo menu điều hướng."""
@@ -68,7 +71,6 @@ class SubnetLabApp(tk.Tk):
             )
             btn.pack(fill=tk.X, pady=2)
             self.nav_buttons[key] = btn
-        pass
 
     def build_layout(self):
         """Tạo bố cục cửa sổ chính."""
@@ -103,7 +105,6 @@ class SubnetLabApp(tk.Tk):
         self.views["VLSM"] = VLSMView(self.content, self)
         self.views["EXPORT"] = ExportView(self.content, self)
         self.views["HELP"] = HelpView(self.content, self)
-        pass
 
     def show_view(self, view_name):
         """Chuyển màn hình theo tên."""
@@ -113,6 +114,8 @@ class SubnetLabApp(tk.Tk):
         showView = self.views[view_name]
         showView.pack(fill=tk.BOTH, expand=True)
         self.view_name = view_name
+        if view_name == "EXPORT":
+            showView.refresh_results()
 
         for k, btn in self.nav_buttons.items():
             if k == view_name:
@@ -131,16 +134,23 @@ class SubnetLabApp(tk.Tk):
                     activeforeground="#0f172a",
                     font=("Times New Roman", 12),
                 )
-        pass
 
-    def set_current_results(self, results):
+    def set_current_results(self, results, requested_hosts=None, source=None):
         """Lưu bộ dữ liệu hiện tại để hiển thị và xuất file."""
-        pass
+        self.current_results = list(results)
+        self.current_requested_hosts = requested_hosts
+        self.current_source = source
+        if "EXPORT" in self.views:
+            self.views["EXPORT"].refresh_results()
+
+    def clear_current_results(self, source):
+        if self.current_source is source:
+            self.set_current_results([])
 
     def show_error(self, message):
         """Hiển thị thông báo lỗi."""
-        pass
+        messagebox.showerror("SubnetLab - Lỗi", str(message), parent=self)
 
     def run(self):
         """Chạy vòng lặp giao diện."""
-        pass
+        self.mainloop()
