@@ -17,7 +17,7 @@ class ExportView(tk.Frame):
         super().__init__(parent, bg="#ffffff")
         self.app = app
         self.filename_var = tk.StringVar(self, value="ketqua")
-        self.directory_var = tk.StringVar(self, value=str(Path(__file__).resolve().parents[2] / "output"))
+        self.directory_var = tk.StringVar(self, value=str(Path.home() / "SubnetLab" / "output"))
         self.build_widgets()
 
     def build_widgets(self):
@@ -59,11 +59,11 @@ class ExportView(tk.Frame):
         tk.Entry(fileName, textvariable=self.filename_var, font=("Times New Roman", 12), width=36, relief=tk.SOLID, bd=1).grid(row=0, column=1, sticky="ns", ipady=2)
         dirPath = tk.Frame(cardUnity, bg="#ffffff")
         dirPath.pack(fill=tk.X, pady=(0, 8))
-        tk.Label(dirPath, text="Thư mục:", font=("Times New Roman", 12, "bold"), bg="#ffffff", width=15, anchor="w").grid(row=0, column=0, sticky="w")
+        tk.Label(dirPath, text="Thư mục lưu:", font=("Times New Roman", 12, "bold"), bg="#ffffff", width=15, anchor="w").grid(row=0, column=0, sticky="w")
         tk.Entry(dirPath, textvariable=self.directory_var, font=("Times New Roman", 12), width=42, relief=tk.SOLID, bd=1).grid(row=0, column=1, sticky="nsew", ipady=2)
         tk.Button(
             dirPath,
-            text="chọn thư mục",
+            text="chọn thư mục lưu…",
             command=self.choose_directory,
             font=("Times New Roman", 12),
             bg="#e2e8f0",
@@ -114,9 +114,18 @@ class ExportView(tk.Frame):
         self.satusData.set(f"Có {count} mạng sẵn sàng xuất" if count else "Chưa có dữ liệu!")
 
     def choose_directory(self):
-        directory = filedialog.askdirectory(parent=self, initialdir=self.directory_var.get() or str(Path.home()))
+        initial_directory = Path(self.directory_var.get().strip()).expanduser()
+        while not initial_directory.is_dir() and initial_directory != initial_directory.parent:
+            initial_directory = initial_directory.parent
+        directory = filedialog.askdirectory(
+            parent=self,
+            title="Chọn thư mục lưu kết quả Excel/PDF",
+            initialdir=str(initial_directory),
+            mustexist=True,
+        )
         if directory:
             self.directory_var.set(directory)
+        return directory
 
     def choose_output_path(self, file_format):
         """Xác định đường dẫn từ tên tệp và thư mục người dùng chọn."""
@@ -149,6 +158,8 @@ class ExportView(tk.Frame):
             self.app.show_error("Chưa có dữ liệu. Hãy tính kết quả trước khi xuất file.")
             return
         try:
+            if not self.directory_var.get().strip() and not self.choose_directory():
+                return
             path = self.choose_output_path(file_format)
             if path.exists() and not messagebox.askyesno("Ghi đè tệp", f"Tệp {path.name} đã tồn tại. Ghi đè?", parent=self):
                 return

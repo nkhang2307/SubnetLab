@@ -63,7 +63,7 @@ python main.py
 1. **IP/CIDR:** nhập `192.168.1.10` và mask `255.255.255.0` hoặc prefix `24`; hoặc nhập `192.168.1.10/24` và để trống mask. Bấm **phân tích**.
 2. **FLSM:** nhập `192.168.1.0/24`; chọn **số lượng subnet**, nhập `4`, hoặc chọn **số lượng host trên mỗi subnet**, nhập `50`. Cả hai ví dụ cho các mạng `/26`. Giao diện giới hạn 4096 subnet mỗi lần tính để tránh treo cửa sổ.
 3. **VLSM:** nhập `192.168.1.0/24`; thêm Kinh doanh `100`, Kỹ thuật `50`, Kế toán `20`, rồi bấm **chia subnet**. Các mạng được cấp lần lượt là `192.168.1.0/25`, `192.168.1.128/26`, `192.168.1.192/27`; còn trống `192.168.1.224/27`. Có thể chọn/xóa phòng ban hoặc xóa tất cả.
-4. **Xuất file:** bấm **xuất Excel/PDF →** từ màn hình đã tính; kiểm tra bảng xem trước, chọn định dạng, tên tệp và thư mục; bấm **xuất Excel/PDF**. Thư mục mặc định là `output/` trong dự án. Ứng dụng hỏi trước khi ghi đè tệp.
+4. **Xuất file:** bấm **xuất Excel/PDF →** từ màn hình đã tính; kiểm tra bảng xem trước, chọn định dạng, tên tệp; bấm **chọn thư mục lưu…** để chọn nơi lưu rồi bấm **xuất Excel/PDF**. Thư mục mặc định là `SubnetLab/output/` trong thư mục người dùng (ví dụ `C:\Users\admin\SubnetLab\output`), dùng được cả khi chạy bản `.exe`. Nếu xóa trống ô thư mục, ứng dụng mở hộp thoại chọn nơi lưu khi xuất; bấm hủy sẽ không xuất tệp. Ứng dụng hỏi trước khi ghi đè tệp.
 
 Menu Xuất Kết Quả dùng bộ kết quả tính gần nhất; nút xuất trên mỗi màn hình lấy lại kết quả của chính màn hình đó. Khi sửa đầu vào hoặc xóa kết quả, cần tính lại trước khi xuất. Excel/PDF có các trường của `SubnetResult` và thêm nhu cầu host cho kết quả VLSM. Màn hình Hướng Dẫn có ví dụ và quy tắc nhập.
 
