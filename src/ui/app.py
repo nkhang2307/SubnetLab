@@ -1,7 +1,3 @@
-"""Cửa sổ chính, menu và kết quả hiện tại.
-
-Phụ trách: TV3. Đã kết nối dữ liệu và xử lý giao diện.
-"""
 import tkinter as tk
 from tkinter import messagebox
 
@@ -12,12 +8,10 @@ from src.ui.subnet_view import SubnetView
 from src.ui.vlsm_view import VLSMView
 
 class SubnetLabApp(tk.Tk):
-    """Cửa sổ chính, menu và kết quả hiện tại."""
     WidthApp = 1330
     HeightApp = 730
 
     def __init__(self):
-        """Nhận cửa sổ Tkinter chính và thiết lập ứng dụng."""
         super().__init__()
 
         self.withdraw()
@@ -40,7 +34,6 @@ class SubnetLabApp(tk.Tk):
         self.deiconify()
 
     def build_menu(self):
-        """Tạo menu điều hướng."""
         menu_items = [
             ("IP", "Phân Tích IP/CIDR"),
             ("SUBNET", "Chia Subnet (FLSM)"),
@@ -73,7 +66,6 @@ class SubnetLabApp(tk.Tk):
             self.nav_buttons[key] = btn
 
     def build_layout(self):
-        """Tạo bố cục cửa sổ chính."""
         self.sidebar = tk.Frame(self, bg="#f5f5f5", width=270)
         self.sidebar.pack(side=tk.LEFT, fill=tk.Y)
         self.sidebar.pack_propagate(False)
@@ -107,7 +99,6 @@ class SubnetLabApp(tk.Tk):
         self.views["HELP"] = HelpView(self.content, self)
 
     def show_view(self, view_name):
-        """Chuyển màn hình theo tên."""
         for v in self.views.values():
             v.pack_forget()
 
@@ -136,7 +127,6 @@ class SubnetLabApp(tk.Tk):
                 )
 
     def set_current_results(self, results, requested_hosts=None, source=None):
-        """Lưu bộ dữ liệu hiện tại để hiển thị và xuất file."""
         self.current_results = list(results)
         self.current_requested_hosts = requested_hosts
         self.current_source = source
@@ -148,9 +138,7 @@ class SubnetLabApp(tk.Tk):
             self.set_current_results([])
 
     def show_error(self, message):
-        """Hiển thị thông báo lỗi."""
         messagebox.showerror("SubnetLab - Lỗi", str(message), parent=self)
 
     def run(self):
-        """Chạy vòng lặp giao diện."""
         self.mainloop()

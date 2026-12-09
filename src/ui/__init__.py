@@ -1,7 +1,3 @@
-"""Package giao diện Tkinter.
-
-Phụ trách: TV3. Đây là code khung, chưa triển khai.
-"""
 from src.ui.app import SubnetLabApp
 from src.ui.result_table import ResultTable
 from src.ui.ip_view import IPView

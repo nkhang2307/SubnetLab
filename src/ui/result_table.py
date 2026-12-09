@@ -1,13 +1,8 @@
-"""Bảng kết quả dùng chung.
-
-Phụ trách: TV3. Đã kết nối dữ liệu và xử lý giao diện.
-"""
 import tkinter as tk
 from tkinter import ttk
 from src.core.ip_calculator import get_address_class
 
 class ResultTable(tk.Frame):
-    """Bảng kết quả dùng chung."""
     tableColumns = [
         ("stt", "STT", 70, "center"),
         ("class", "Lớp", 70, "center"),
@@ -30,7 +25,6 @@ class ResultTable(tk.Frame):
     ]
 
     def __init__(self, parent, columns=None, height=10):
-        """Nhận vùng chứa của bảng."""
         super().__init__(parent, bg="#ffffff", bd=1, relief=tk.SOLID, highlightbackground="#cbd5e1")
         
         self.columns = columns
@@ -97,7 +91,6 @@ class ResultTable(tk.Frame):
         self.build_columns()
 
     def build_columns(self, columns=None):
-        """Tạo các cột theo SubnetResult."""
         if columns is not None:
             self.columns = columns
 
@@ -120,7 +113,6 @@ class ResultTable(tk.Frame):
             self.build_columns(self.tableColumns)
 
     def display_results(self, results, requested_hosts=None):
-        """Đưa danh sách SubnetResult lên bảng."""
         self.clear()
         self.results = list(results)
         for index, result in enumerate(self.results):
@@ -140,12 +132,10 @@ class ResultTable(tk.Frame):
             self.tree.insert("", "end", iid=str(index), values=[values[c] for c in self.tree["columns"]])
 
     def get_selected_result(self):
-        """Lấy kết quả đang được chọn."""
         selection = self.tree.selection()
         return self.results[int(selection[0])] if selection else None
 
     def clear(self):
-        """Xóa các hàng trong bảng."""
         children = self.tree.get_children()
         if children:
             self.tree.delete(*children)

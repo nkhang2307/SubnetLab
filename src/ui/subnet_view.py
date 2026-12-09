@@ -1,7 +1,3 @@
-"""Màn hình chia subnet bằng nhau.
-
-Phụ trách: TV3. Giao diện đã kết nối với các module xử lý.
-"""
 import tkinter as tk
 
 from src.ui.result_table import ResultTable
@@ -12,10 +8,7 @@ from src.core.validators import validate_host_count, validate_subnet_count
 from ipaddress import IPv4Network
 
 class SubnetView(tk.Frame):
-    """Màn hình chia subnet bằng nhau."""
-
     def __init__(self, parent, app):
-        """Nhận vùng chứa và ứng dụng chính."""
         super().__init__(parent, bg="#ffffff")
         self.app = app
         self.results = []
@@ -26,7 +19,6 @@ class SubnetView(tk.Frame):
             var.trace_add("write", self.invalidate_results)
 
     def build_widgets(self):
-        """Tạo ô nhập mạng gốc và lựa chọn cách chia."""
         subnet = tk.Frame(self, bg="#ffffff", padx=20, pady=16)
         subnet.pack(fill=tk.BOTH, expand=True)
         tk.Label(
@@ -115,13 +107,11 @@ class SubnetView(tk.Frame):
         ).pack(side=tk.RIGHT)  
 
     def get_input(self):
-        """Lấy mạng gốc, số mạng hoặc số host mỗi mạng."""
         network = normalize_network(self.network_var.get().strip())
         validator = validate_subnet_count if self.methodDefault.get() == "subnets" else validate_host_count
         return network, validator(self.count_var.get())
 
     def calculate(self):
-        """Gọi module chia subnet và cập nhật bảng."""
         try:
             network, count = self.get_input()
             base_prefix = IPv4Network(network).prefixlen
@@ -147,7 +137,6 @@ class SubnetView(tk.Frame):
         self.app.set_current_results(results, source=self)
 
     def clear(self):
-        """Xóa dữ liệu nhập và kết quả."""
         self.network_var.set("")
         self.count_var.set("")
         self.methodDefault.set("subnets")

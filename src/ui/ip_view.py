@@ -1,7 +1,3 @@
-"""Màn hình phân tích IPv4/CIDR.
-
-Phụ trách: TV3. Giao diện đã kết nối với các module xử lý.
-"""
 import tkinter as tk
 
 from src.core.cidr import analyze_cidr, mask_to_prefix, parse_cidr
@@ -9,10 +5,7 @@ from src.core.ip_calculator import get_address_class
 from src.core.validators import validate_ipv4, validate_prefix, validate_subnet_mask
 
 class IPView(tk.Frame):
-    """Màn hình phân tích IPv4/CIDR."""
-
     def __init__(self, parent, app):
-        """Nhận vùng chứa và ứng dụng chính."""
         super().__init__(parent, bg="#ffffff")
         self.app = app
         self.results = []
@@ -24,7 +17,6 @@ class IPView(tk.Frame):
             var.trace_add("write", self.invalidate_results)
 
     def build_widgets(self):
-        """Tạo ô nhập và vùng kết quả."""
         ip = tk.Frame(self, bg="#ffffff", padx=20, pady=16)
         ip.pack(fill=tk.BOTH, expand=True)
         tk.Label(
@@ -124,7 +116,6 @@ class IPView(tk.Frame):
         ).pack(side=tk.RIGHT)
 
     def get_input(self):
-        """Lấy dữ liệu IP/prefix hoặc CIDR từ giao diện."""
         text = self.ip_var.get().strip()
         mask = self.mask_var.get().strip()
         if "/" in text:
@@ -142,7 +133,6 @@ class IPView(tk.Frame):
         return str(address), prefix
 
     def calculate(self):
-        """Gọi module tính IP/CIDR và hiển thị kết quả."""
         try:
             address, prefix = self.get_input()
             result = analyze_cidr(f"{address}/{prefix}", name=address)
@@ -159,7 +149,6 @@ class IPView(tk.Frame):
         self.app.set_current_results(self.results, source=self)
 
     def clear(self):
-        """Xóa dữ liệu nhập và kết quả."""
         self.ip_var.set("")
         self.mask_var.set("")
         self.invalidate_results()

@@ -1,7 +1,3 @@
-"""Xuất bộ kết quả dùng chung ra PDF có tiếng Việt.
-
-Phụ trách: TV4. Đây là code khung, chưa triển khai.
-"""
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -23,7 +19,6 @@ from reportlab.lib.styles import getSampleStyleSheet
 DEFAULT_FONT_PATH = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "DejaVuSans.ttf"
 
 def register_vietnamese_font(font_path):
-    """Đăng ký font TTF hỗ trợ tiếng Việt với ReportLab."""
     pdfmetrics.registerFont(
         TTFont(
             "DejaVuSans",
@@ -33,7 +28,6 @@ def register_vietnamese_font(font_path):
 
 
 def build_pdf_table_data(results, requested_hosts=None):
-    """Chuyển danh sách SubnetResult thành dữ liệu bảng PDF."""
     data = [[
        "Tên mạng",
        "Prefix",
@@ -68,7 +62,6 @@ def build_pdf_table_data(results, requested_hosts=None):
 
 
 def export_pdf(results, output_path, font_path=DEFAULT_FONT_PATH, requested_hosts=None):
-    """Xuất bảng PDF với font tiếng Việt."""
     register_vietnamese_font(font_path)
 
     doc = SimpleDocTemplate(str(output_path), pagesize=landscape(A4),
@@ -112,7 +105,7 @@ def export_pdf(results, output_path, font_path=DEFAULT_FONT_PATH, requested_host
 
     doc.build(elements)
 
-#Dữ liệu mẫu chạy thử
+
 class FakeSubnetResult:
 
     def __init__(

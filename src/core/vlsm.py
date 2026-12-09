@@ -1,14 +1,9 @@
-"""Tự lập trình thuật toán cấp phát VLSM.
-
-Phụ trách: TV2. Đây là code khung, chưa triển khai.
-"""
 import ipaddress
 import math
 from src.core.models import SubnetResult, HostRequirement, VLSMResult
 from src.core.validators import validate_host_count
 
 def calculate_required_block_size(host_count):
-    """Tính kích thước khối địa chỉ đáp ứng nhu cầu host LAN."""
     host_count = validate_host_count(host_count)
 
     can = host_count + 2
@@ -21,7 +16,6 @@ def calculate_required_block_size(host_count):
 
 
 def sort_host_requirements(requirements):
-    """Sắp xếp HostRequirement theo nhu cầu host giảm dần."""
     normalized = [
         HostRequirement(name=r.name, hosts=validate_host_count(r.hosts))
         for r in requirements
@@ -30,7 +24,6 @@ def sort_host_requirements(requirements):
 
 
 def check_capacity(base_network, requirements):
-    """Kiểm tra mạng gốc đủ địa chỉ cho các khối cần cấp."""
     tong_can = sum(calculate_required_block_size(r.hosts) for r in requirements)
     tong_co = base_network.num_addresses
 
@@ -38,7 +31,6 @@ def check_capacity(base_network, requirements):
         raise ValueError(f"Không đủ địa chỉ để cấp! Cần {tong_can} địa chỉ, mạng gốc chỉ có {tong_co}.")
 
 def align_network_address(address, block_size):
-    """Căn địa chỉ bắt đầu theo biên của khối subnet."""
     so = int(address)
     if so % block_size == 0:
         return address
@@ -47,7 +39,6 @@ def align_network_address(address, block_size):
 
 
 def check_overlap(subnets):
-    """Kiểm tra các mạng con có chồng lấn hay không."""
     for i in range(len(subnets)):
         for j in range(i + 1, len(subnets)):
             net_i = ipaddress.IPv4Network(f"{subnets[i].network}/{subnets[i].prefix}")
@@ -57,7 +48,6 @@ def check_overlap(subnets):
 
 
 def find_remaining_networks(base_network, allocated_subnets):
-    """Xác định các khối CIDR còn trống trong mạng gốc."""
     if not allocated_subnets:
         return [base_network]
 
@@ -90,7 +80,6 @@ def find_remaining_networks(base_network, allocated_subnets):
 
 
 def allocate_vlsm(base_network, requirements):
-    """Cấp phát từng subnet và trả VLSMResult; báo lỗi nếu thiếu địa chỉ."""
     if not requirements:
         raise ValueError("Chưa nhập nhu cầu host nào!")
 

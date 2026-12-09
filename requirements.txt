@@ -1,3 +1,2 @@
-# TV4: Chỉ dùng cho xuất file; src/core/ không cần thư viện ngoài.
 openpyxl
 reportlab

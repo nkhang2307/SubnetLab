@@ -1,10 +1,7 @@
-"""Validation helpers for IPv4 and subnet inputs."""
-
 from ipaddress import IPv4Address
 
 
 def validate_ipv4(ip):
-    """Return a normalized IPv4 address or raise ``ValueError``."""
     if not isinstance(ip, str):
         raise ValueError("IPv4 address must be text")
     try:
@@ -14,7 +11,6 @@ def validate_ipv4(ip):
 
 
 def validate_prefix(prefix):
-    """Return an integer IPv4 prefix in the range 0 through 32."""
     if isinstance(prefix, bool):
         raise ValueError("Prefix must be an integer from 0 to 32")
     try:
@@ -34,7 +30,6 @@ def validate_prefix(prefix):
 
 
 def validate_subnet_mask(mask):
-    """Return a normalized dotted mask if it is contiguous."""
     normalized = validate_ipv4(mask)
     value = int(IPv4Address(normalized))
     inverse = (~value) & 0xFFFFFFFF
@@ -56,17 +51,14 @@ def _validate_positive_integer(value, label):
 
 
 def validate_host_count(hosts):
-    """Return a positive host requirement as an integer."""
     return _validate_positive_integer(hosts, "Host count")
 
 
 def validate_subnet_count(count):
-    """Return a positive subnet count as an integer."""
     return _validate_positive_integer(count, "Subnet count")
 
 
 def validate_lan_prefix(prefix):
-    """Validate a prefix for conventional LANs, which support /0 through /30."""
     value = validate_prefix(prefix)
     if value > 30:
         raise ValueError("LAN prefixes /31 and /32 are not supported")

@@ -1,5 +1,3 @@
-"""Split an IPv4 network into equal-sized LAN subnets (FLSM)."""
-
 from ipaddress import IPv4Network
 from itertools import islice
 
@@ -17,7 +15,6 @@ def _parse_network(base_network):
 
 
 def calculate_prefix_for_subnets(base_prefix, subnet_count):
-    """Return the smallest LAN prefix that can provide the requested count."""
     base_prefix = validate_lan_prefix(base_prefix)
     subnet_count = validate_subnet_count(subnet_count)
     extra_bits = (subnet_count - 1).bit_length()
@@ -26,7 +23,6 @@ def calculate_prefix_for_subnets(base_prefix, subnet_count):
 
 
 def calculate_prefix_for_hosts(host_count):
-    """Return the smallest conventional LAN prefix that fits ``host_count``."""
     host_count = validate_host_count(host_count)
     for prefix in range(30, -1, -1):
         if (1 << (32 - prefix)) - 2 >= host_count:
@@ -35,7 +31,6 @@ def calculate_prefix_for_hosts(host_count):
 
 
 def check_subnet_capacity(base_network, new_prefix, subnet_count):
-    """Return whether a base network can hold the requested LAN subnets."""
     network = _parse_network(base_network)
     new_prefix = validate_lan_prefix(new_prefix)
     subnet_count = validate_subnet_count(subnet_count)
@@ -54,7 +49,6 @@ def _build_subnets(network, new_prefix, count):
 
 
 def split_by_subnet_count(base_network, subnet_count):
-    """Split a base network into the requested number of equal LAN subnets."""
     network = _parse_network(base_network)
     subnet_count = validate_subnet_count(subnet_count)
     new_prefix = calculate_prefix_for_subnets(network.prefixlen, subnet_count)
@@ -62,7 +56,6 @@ def split_by_subnet_count(base_network, subnet_count):
 
 
 def split_by_host_count(base_network, host_count):
-    """Split a base network into equal LAN subnets fitting each host count."""
     network = _parse_network(base_network)
     host_count = validate_host_count(host_count)
     new_prefix = calculate_prefix_for_hosts(host_count)

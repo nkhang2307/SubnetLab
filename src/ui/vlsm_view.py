@@ -1,7 +1,3 @@
-"""Màn hình nhập nhu cầu phòng ban và chia VLSM.
-
-Phụ trách: TV3. Giao diện đã kết nối với các module xử lý.
-"""
 import tkinter as tk
 from tkinter import ttk
 from ipaddress import IPv4Network
@@ -12,10 +8,7 @@ from src.core.vlsm import allocate_vlsm, sort_host_requirements
 from src.ui.result_table import ResultTable
 
 class VLSMView(tk.Frame):
-    """Màn hình nhập nhu cầu phòng ban và chia VLSM."""
-
     def __init__(self, parent, app):
-        """Nhận vùng chứa và ứng dụng chính."""
         super().__init__(parent, bg="#ffffff")
         self.app = app
         self.results = []
@@ -29,7 +22,6 @@ class VLSMView(tk.Frame):
             var.trace_add("write", self.invalidate_results)
 
     def build_widgets(self):
-        """Tạo ô nhập mạng gốc và danh sách phòng ban."""
         vlsm = tk.Frame(self, bg="#ffffff", padx=20, pady=16)
         vlsm.pack(fill=tk.BOTH, expand=True)
         tk.Label(
@@ -125,7 +117,6 @@ class VLSMView(tk.Frame):
         ).pack(side=tk.RIGHT)
 
     def add_requirement(self):
-        """Thêm một nhu cầu phòng ban."""
         try:
             name = self.name_var.get().strip()
             if not name:
@@ -144,7 +135,6 @@ class VLSMView(tk.Frame):
         return True
 
     def remove_requirement(self):
-        """Xóa nhu cầu được chọn."""
         selection = self.requirement_table.selection()
         if not selection:
             self.app.show_error("Chọn phòng ban cần xóa trong danh sách nhu cầu.")
@@ -155,11 +145,9 @@ class VLSMView(tk.Frame):
         self.invalidate_results()
 
     def get_requirements(self):
-        """Đọc danh sách nhu cầu thành các HostRequirement."""
         return list(self.requirements)
 
     def calculate(self):
-        """Gọi cấp phát VLSM và hiển thị mạng đã cấp, mạng còn trống."""
         if self.name_var.get().strip() or self.hosts_var.get().strip():
             if not self.add_requirement():
                 return
@@ -179,7 +167,6 @@ class VLSMView(tk.Frame):
         self.app.set_current_results(self.results, self.requested_hosts, source=self)
 
     def clear(self):
-        """Xóa nhu cầu và kết quả."""
         self.network_var.set("")
         self.name_var.set("")
         self.hosts_var.set("")

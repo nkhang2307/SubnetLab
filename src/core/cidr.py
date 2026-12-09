@@ -1,12 +1,7 @@
-"""Phân tích CIDR và chuyển đổi prefix/subnet mask.
-
-Phụ trách: TV2. Đây là code khung, chưa triển khai.
-"""
 import ipaddress
 from src.core.models import SubnetResult
 
 def parse_cidr(cidr_text):
-    """Đọc chuỗi IP/prefix thành địa chỉ IP và prefix."""
     cidr_text = cidr_text.strip()
 
     if "/" not in cidr_text:
@@ -35,14 +30,12 @@ def parse_cidr(cidr_text):
 
 
 def prefix_to_mask(prefix):
-    """Chuyển prefix sang subnet mask dạng thập phân có dấu chấm."""
     if prefix < 0 or prefix > 32:
         raise ValueError("Prefix phải từ 0 -> 32!")
     return str(ipaddress.IPv4Network(f"0.0.0.0/{prefix}").netmask)
 
 
 def mask_to_prefix(mask):
-    """Chuyển subnet mask hợp lệ sang prefix."""
     try:
         so = int(ipaddress.IPv4Address(mask.strip()))
     except ValueError:
@@ -56,7 +49,6 @@ def mask_to_prefix(mask):
 
 
 def normalize_network(cidr_text):
-    """Chuẩn hóa CIDR về địa chỉ network/prefix."""
     ip, prefix = parse_cidr(cidr_text)
     mask = prefix_to_mask(prefix)
 
@@ -73,7 +65,6 @@ def normalize_network(cidr_text):
 
 
 def analyze_cidr(cidr_text, name = "Còn trống"):
-    """Phân tích CIDR và trả thông tin mạng dùng chung."""
     cidr_chuan = normalize_network(cidr_text)
 
     try:

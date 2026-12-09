@@ -1,15 +1,9 @@
-"""Xuất bộ kết quả dùng chung ra Excel.
-
-Phụ trách: TV4. Đây là code khung, chưa triển khai.
-"""
-
 from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 
 def build_excel_headers():
-    """Xác định tiêu đề cột của bảng xuất."""
     return [
         "Tên mạng",
         "Prefix",
@@ -24,7 +18,6 @@ def build_excel_headers():
 
 
 def format_worksheet(worksheet):
-    """Định dạng tiêu đề, chiều rộng cột và dữ liệu."""
     header_fill = PatternFill(
         fill_type="solid",
         fgColor="4F81BD"
@@ -42,7 +35,6 @@ def format_worksheet(worksheet):
 
 
 def export_excel(results, output_path, requested_hosts=None):
-    """Xuất danh sách SubnetResult ra file .xlsx bằng openpyxl."""
     wb = Workbook()
     ws = wb.active
 
@@ -78,7 +70,7 @@ def export_excel(results, output_path, requested_hosts=None):
     ws.auto_filter.ref = ws.dimensions
     wb.save(output_path)
 
-#Dữ liệu mẫu chạy thử
+
 class FakeSubnetResult:
     def __init__(
             self,

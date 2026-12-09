@@ -1,7 +1,3 @@
-"""Màn hình chọn định dạng và vị trí xuất file.
-
-Phụ trách: TV3. Xuất bộ kết quả hiện tại qua các module của TV4.
-"""
 import os
 from pathlib import Path
 import tkinter as tk
@@ -10,10 +6,7 @@ from tkinter import filedialog, messagebox
 from src.ui.result_table import ResultTable
 
 class ExportView(tk.Frame):
-    """Màn hình chọn định dạng và vị trí xuất file."""
-
     def __init__(self, parent, app):
-        """Nhận vùng chứa và ứng dụng chính."""
         super().__init__(parent, bg="#ffffff")
         self.app = app
         self.filename_var = tk.StringVar(self, value="ketqua")
@@ -21,7 +14,6 @@ class ExportView(tk.Frame):
         self.build_widgets()
 
     def build_widgets(self):
-        """Tạo lựa chọn định dạng và nút xuất."""
         export = tk.Frame(self, bg="#ffffff", padx=20, pady=16)
         export.pack(fill=tk.BOTH, expand=True)
         tk.Label(
@@ -128,7 +120,6 @@ class ExportView(tk.Frame):
         return directory
 
     def choose_output_path(self, file_format):
-        """Xác định đường dẫn từ tên tệp và thư mục người dùng chọn."""
         name = self.filename_var.get().strip()
         if not name or name in (".", "..") or any(c in name for c in '<>:"/\\|?*'):
             raise ValueError("Tên tệp không hợp lệ. Chỉ nhập tên, không kèm đường dẫn.")
@@ -146,11 +137,9 @@ class ExportView(tk.Frame):
         return self.export_excel()
 
     def export_excel(self):
-        """Xuất bộ kết quả hiện tại thành Excel."""
         return self.export_file("xlsx")
 
     def export_pdf(self):
-        """Xuất bộ kết quả hiện tại thành PDF."""
         return self.export_file("pdf")
 
     def export_file(self, file_format):
